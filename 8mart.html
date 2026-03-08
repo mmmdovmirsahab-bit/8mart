@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8 Mart Təbriki - M2 Design & Gemini</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pink: #ff85a2;
+            --glass: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Liquid Glass Effect */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        h1 { color: #d63384; margin-bottom: 20px; }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.4);
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        .btn:hover { transform: scale(1.05); background: #ff2a54; }
+
+        /* Gift Animation */
+        #gift-container { display: none; cursor: pointer; transition: 0.5s; }
+        .gift-box { font-size: 80px; animation: wobble 1s infinite; }
+        
+        @keyframes wobble {
+            0% { transform: rotate(0); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+            100% { transform: rotate(0); }
+        }
+
+        #message-area { display: none; animation: fadeIn 1.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .footer { font-size: 12px; margin-top: 20px; color: #777; font-style: italic; }
+
+        /* Floating Hearts */
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            animation: float 4s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card" id="main-card">
+    <div id="setup-form">
+        <h1>8 Mart Sevinci 🌸</h1>
+        <select id="category">
+            <option value="Ana">Ana</option>
+            <option value="Bacı">Bacı</option>
+            <option value="Nənə">Nənə</option>
+            <option value="Bibi">Bibi</option>
+            <option value="Xanım">Sevgili</option>
+        </select>
+        <input type="text" id="name" placeholder="Ad daxil et...">
+        <textarea id="message" rows="4" placeholder="Xüsusi mesajını yaz..."></textarea>
+        <button class="btn" onclick="generateLink()">Link yarat və sevindir</button>
+        <div id="result-link" style="margin-top: 15px; word-break: break-all; color: #d63384; font-weight: bold;"></div>
+    </div>
+
+    <div id="gift-container" onclick="openGift()">
+        <div class="gift-box">🎁</div>
+        <p>Sənə bir mesaj var! Açmaq üçün toxun...</p>
+    </div>
+
+    <div id="message-area">
+        <h2 id="view-title"></h2>
+        <p id="view-msg" style="font-size: 18px; line-height: 1.6;"></p>
+        <div class="footer">Created by Gemini and M2 Design</div>
+    </div>
+</div>
+
+<script>
+    // Ürəklər yaradan funksiya
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤️';
+        heart.classList.add('heart');
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }
+    setInterval(createHeart, 400);
+
+    // Link Yaratma
+    function generateLink() {
+        const cat = document.getElementById('category').value;
+        const name = document.getElementById('name').value;
+        const msg = document.getElementById('message').value;
+        
+        if(!name || !msg) return alert("Ad və mesajı boş qoyma qaqam!");
+
+        const data = btoa(unescape(encodeURIComponent(JSON.stringify({cat, name, msg}))));
+        const url = window.location.origin + window.location.pathname + '?gift=' + data;
+        
+        document.getElementById('result-link').innerHTML = `Linki kopyala:<br><input value="${url}" readonly style="width:100%" onclick="this.select()">`;
+    }
+
+    // Linki yoxla
+    window.onload = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.has('gift')) {
+            document.getElementById('setup-form').style.display = 'none';
+            document.getElementById('gift-container').style.display = 'block';
+            
+            const rawData = atob(urlParams.get('gift'));
+            const data = JSON.parse(decodeURIComponent(escape(rawData)));
+            
+            document.getElementById('view-title').innerText = `Əziz ${data.cat}, ${data.name}!`;
+            document.getElementById('view-msg').innerText = data.msg;
+        }
+    }
+
+    // Hədiyyəni Aç
+    function openGift() {
+        document.getElementById('gift-container').style.display = 'none';
+        document.getElementById('message-area').style.display = 'block';
+        
+        // Fişəng effekti
+        var duration = 5 * 1000;
+        var animationEnd = Date.now() + duration;
+        var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+        var interval = setInterval(function() {
+            var timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) return clearInterval(interval);
+            var particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+</script>
+
+</body>
+</html>
